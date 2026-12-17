@@ -718,7 +718,25 @@ if file:
     with col1:
         st.image(img, caption="Imagem original", use_container_width=True)
     with col2:
-        st.image(res_plotted, caption="Imagem analisada pelo Vet-IA", use_container_width=True)
+        st.image(
+            res_plotted,
+            caption="Imagem analisada pelo Vet-IA",
+            channels="BGR",
+            use_container_width=True,
+        )
+
+    boxes = results[0].boxes
+    image_area = img.width * img.height
+    if boxes is not None and len(boxes) > 0:
+        has_oversized_box = any(
+            max(0, x2 - x1) * max(0, y2 - y1) >= image_area * 0.7
+            for x1, y1, x2, y2 in boxes.xyxy.tolist()
+        )
+        if has_oversized_box:
+            st.warning(
+                "Uma detecção cobre quase todo o campo microscópico. "
+                "Confira as anotações de treino: cada célula deve ter sua própria caixa."
+            )
 
     st.markdown(
         '<div class="section-kicker">03 / Resumo da amostra</div>'
