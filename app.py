@@ -4,7 +4,7 @@ from PIL import Image
 
 
 st.set_page_config(
-    page_title="Vet-IA | Triagem Leucocitária",
+    page_title="Vet-IA | Classificação de Leucócitos",
     page_icon="🔬",
     layout="wide",
 )
@@ -397,16 +397,28 @@ st.markdown(
             margin: 0.2rem 0.35rem 0.75rem 0;
         }
 
-        .result-pill.band {
+        .result-pill.basofilo {
+            color: #a7f1ff;
+            border-color: rgba(97, 231, 255, 0.32);
+            background: rgba(97, 231, 255, 0.09);
+        }
+
+        .result-pill.eosinofilo {
             color: #ff9de0;
             border-color: rgba(241, 91, 197, 0.3);
             background: rgba(241, 91, 197, 0.09);
         }
 
-        .result-pill.segment {
+        .result-pill.linfocito {
             color: #c5a7ff;
             border-color: rgba(170, 119, 255, 0.32);
             background: rgba(170, 119, 255, 0.1);
+        }
+
+        .result-pill.neutrofilo {
+            color: #aaf5cf;
+            border-color: rgba(101, 242, 192, 0.3);
+            background: rgba(101, 242, 192, 0.08);
         }
 
         .research-note {
@@ -581,15 +593,15 @@ st.markdown(
                         <span>Análise microscópica assistida</span>
                     </div>
                 </div>
-                <div class="hero-label">● Sistema experimental · YOLOv8</div>
-                <h1>Leitura inteligente de <em>esfregaços sanguíneos</em></h1>
+                <div class="hero-label">● Sistema experimental · YOLO26</div>
+                <h1>Classificação inteligente de <em>leucócitos</em></h1>
                 <p>
-                    Triagem morfológica assistida por visão computacional para localizar e contar
-                    neutrófilos segmentados e bastonetes em imagens microscópicas.
+                    Detecção assistida por visão computacional para identificar e contar basófilos,
+                    eosinófilos, linfócitos e neutrófilos em imagens microscópicas.
                 </p>
                 <div class="hero-actions">
-                    <span class="hero-chip">YOLOv8</span>
-                    <span class="hero-chip">Desvio à esquerda</span>
+                    <span class="hero-chip">YOLO26s</span>
+                    <span class="hero-chip">4 classes celulares</span>
                     <span class="hero-chip">Hematologia veterinária</span>
                 </div>
             </div>
@@ -605,11 +617,11 @@ st.markdown(
                     </div>
                     <div class="signal-item">
                         <span>02 · Inferência</span>
-                        <b>YOLOv8 · NMS-Free</b>
+                        <b>YOLO26s · detecção</b>
                     </div>
                     <div class="signal-item">
                         <span>03 · Saída</span>
-                        <b>Marcações + métricas</b>
+                        <b>4 classes + contagens</b>
                     </div>
                 </div>
                 <div class="signal-meta">
@@ -627,16 +639,16 @@ st.markdown(
     """
     <div class="metric-grid">
         <div class="metric-card">
-            <strong>◈ Detecção visual</strong>
-            <span>Modelo de visão computacional aplicado a microfotografias hematológicas.</span>
+            <strong>◈ Detecção multiclasse</strong>
+            <span>Identifica quatro tipos de leucócitos em microfotografias hematológicas.</span>
         </div>
         <div class="metric-card">
-            <strong>⌁ Triagem estruturada</strong>
-            <span>Contagem de segmentados, bastonetes e total de células detectadas.</span>
+            <strong>⌁ Quatro classes celulares</strong>
+            <span>Basófilos, eosinófilos, linfócitos e neutrófilos.</span>
         </div>
         <div class="metric-card">
-            <strong>↗ Dados exportáveis</strong>
-            <span>Resumo em CSV para documentação e apresentação dos resultados.</span>
+            <strong>↗ Relatório por classe</strong>
+            <span>Contagens completas, inclusive classes sem detecções, exportadas em CSV.</span>
         </div>
     </div>
     """,
@@ -647,7 +659,7 @@ st.markdown(
     """
     <div class="research-note">
         <strong>Uso experimental:</strong> o Vet-IA é uma ferramenta acadêmica de apoio visual.
-        A interpretação final deve ser realizada por profissional habilitado.
+        As detecções devem ser revisadas por profissional habilitado e não substituem a avaliação microscópica.
     </div>
     """,
     unsafe_allow_html=True,
@@ -716,52 +728,69 @@ if file:
 
     detections = results[0].boxes.cls.tolist()
     names = model.names
+    class_names = list(names.values()) if isinstance(names, dict) else list(names)
+    display_names = {
+        "basofilo": "Basófilo",
+        "eosinofilo": "Eosinófilo",
+        "linfocito": "Linfócito",
+        "neutrofilo": "Neutrófilo",
+    }
+    class_styles = {
+        "basofilo": "basofilo",
+        "eosinofilo": "eosinofilo",
+        "linfocito": "linfocito",
+        "neutrofilo": "neutrofilo",
+    }
 
-    if detections:
-        counts = {}
-        for class_idx in sorted(set(detections)):
-            name = names[int(class_idx)]
-            quantity = detections.count(class_idx)
-            counts[name] = quantity
-            class_style = (
-                "band" if "baston" in name.lower()
-                else "segment" if "segment" in name.lower()
-                else ""
-            )
-            st.markdown(
-                f'<span class="result-pill {class_style}">{name}: {quantity} encontrada(s)</span>',
-                unsafe_allow_html=True,
-            )
+    def format_class_name(name):
+        key = name.strip().lower().replace("_", " ")
+        return display_names.get(key, key.title())
 
-        total_cells = len(detections)
-        band_count = sum(qty for name, qty in counts.items() if "baston" in name.lower())
-        segmented_count = sum(qty for name, qty in counts.items() if "segment" in name.lower())
-        band_ratio = (band_count / total_cells) * 100 if total_cells else 0
+    counts = {name: 0 for name in class_names}
+    for class_idx in detections:
+        name = names[int(class_idx)]
+        counts[name] = counts.get(name, 0) + 1
 
-        metric_col1, metric_col2, metric_col3 = st.columns(3)
-        metric_col1.metric("Total detectado", total_cells)
-        metric_col2.metric("Bastonetes", band_count)
-        metric_col3.metric("Bastonetes (%)", f"{band_ratio:.1f}%")
-
-        csv_rows = ["classe,quantidade"]
-        for name, quantity in counts.items():
-            csv_rows.append(f"{name},{quantity}")
-        csv_rows.append(f"total,{total_cells}")
-        csv_rows.append(f"segmentados,{segmented_count}")
-        csv_rows.append(f"proporcao_bastonetes,{band_ratio:.1f}%")
-
-        st.download_button(
-            "Baixar resumo em CSV",
-            data="\n".join(csv_rows),
-            file_name="resultado-vet-ia.csv",
-            mime="text/csv",
+    for name in class_names:
+        class_key = name.strip().lower().replace("_", " ")
+        class_style = class_styles.get(class_key, "")
+        st.markdown(
+            f'<span class="result-pill {class_style}">{format_class_name(name)}: {counts.get(name, 0)}</span>',
+            unsafe_allow_html=True,
         )
 
-        st.caption(
-            "A proporção de bastonetes é um indicador experimental e deve ser conferida por avaliação microscópica profissional."
-        )
-    else:
+    total_cells = len(detections)
+    classes_present = [name for name in class_names if counts.get(name, 0) > 0]
+    if total_cells == 0:
         st.warning("Nenhuma célula detectada. Tente reduzir a confiança mínima na barra lateral.")
+
+    dominant_class = "—"
+    if classes_present:
+        max_count = max(counts[name] for name in classes_present)
+        leaders = [name for name in classes_present if counts[name] == max_count]
+        dominant_class = format_class_name(leaders[0]) if len(leaders) == 1 else "Empate"
+
+    metric_col1, metric_col2, metric_col3 = st.columns(3)
+    metric_col1.metric("Total de células", total_cells)
+    metric_col2.metric("Classes detectadas", f"{len(classes_present)} / {len(class_names)}")
+    metric_col3.metric("Classe predominante", dominant_class)
+
+    csv_rows = ["classe,quantidade"]
+    for name in class_names:
+        csv_rows.append(f"{format_class_name(name)},{counts.get(name, 0)}")
+    csv_rows.append(f"total_celulas,{total_cells}")
+    csv_rows.append(f"classes_com_deteccao,{len(classes_present)}")
+
+    st.download_button(
+        "Baixar resumo em CSV",
+        data="\n".join(csv_rows),
+        file_name="resultado-vet-ia.csv",
+        mime="text/csv",
+    )
+
+    st.caption(
+        "As contagens são experimentais e precisam ser conferidas por avaliação microscópica profissional."
+    )
 
 else:
     st.info("Envie uma imagem para iniciar a análise.")
