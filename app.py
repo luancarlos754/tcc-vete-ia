@@ -582,5 +582,3 @@ st.caption(
     "Aviso: O Vet-IA é uma ferramenta acadêmica de apoio visual. "
     "A interpretação final e laudo hematológico devem ser realizados "
     "por um profissional habilitado."
-)
-```
