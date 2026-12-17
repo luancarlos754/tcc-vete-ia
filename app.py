@@ -213,7 +213,7 @@ if file:
     with st.spinner("Analisando células com o modelo YOLO26 NMS-Free..."):
         if model is not None:
             results = model.predict(img, conf=conf_threshold)
-            result = results  # CORRIGIDO: ACESSA O PRIMEIRO ELEMENTO DA LISTA
+            result = results  # CORREÇÃO: ACESSA O PRIMEIRO ELEMENTO DA LISTA
             res_plotted = result.plot()
         else:
             result = None
