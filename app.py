@@ -1,3 +1,4 @@
+```python
 import streamlit as st
 import pandas as pd
 from ultralytics import YOLO
@@ -213,8 +214,10 @@ if file:
     with st.spinner("Analisando células com o modelo YOLO26 NMS-Free..."):
         if model is not None:
             results = model.predict(img, conf=conf_threshold)
-            res_plotted = results.plot()
+            result = results  # Acessa o primeiro resultado da lista
+            res_plotted = result.plot()
         else:
+            result = None
             res_plotted = img
 
     st.divider()
@@ -229,8 +232,8 @@ if file:
     # =====================================================
     # 7. CONTAGEM E MAPEAMENTO DAS 5 CLASSES
     # =====================================================
-    if model is not None and len(results.boxes) > 0:
-        detections = results.boxes.cls.tolist()
+    if model is not None and result is not None and len(result.boxes) > 0:
+        detections = result.boxes.cls.tolist()
         names = model.names
         
         target_classes = ["Basófilo", "Monócito", "Eosinófilo", "Linfócito", "Neutrófilo"]
@@ -330,3 +333,4 @@ else:
 # 10. RODAPÉ / AVISO DE ISENÇÃO ACADÊMICO
 # =========================================================
 st.caption("Aviso: O Vet-IA é uma ferramenta acadêmica de apoio visual. A interpretação final e laudo hematológico devem ser realizados por um profissional habilitado.")
+```
