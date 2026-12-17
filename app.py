@@ -1,4 +1,3 @@
-```python
 import streamlit as st
 import pandas as pd
 from ultralytics import YOLO
@@ -333,4 +332,3 @@ else:
 # 10. RODAPÉ / AVISO DE ISENÇÃO ACADÊMICO
 # =========================================================
 st.caption("Aviso: O Vet-IA é uma ferramenta acadêmica de apoio visual. A interpretação final e laudo hematológico devem ser realizados por um profissional habilitado.")
-```
