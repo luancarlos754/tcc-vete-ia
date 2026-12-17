@@ -26,12 +26,12 @@ CYBERPUNK_CSS = """
         font-family: 'Inter', sans-serif;
     }
 
-    /* Ocultar cabeçalhos e rodapés padrão */
+    /* Ocultar elementos nativos */
     #MainMenu, footer, header {
         visibility: hidden;
     }
 
-    /* Estilização da Barra Lateral */
+    /* Barra Lateral */
     [data-testid="stSidebar"] {
         background-color: #0B0F19 !important;
         border-right: 1px solid rgba(0, 240, 255, 0.2);
@@ -188,10 +188,16 @@ if file:
     with st.spinner("Analisando a imagem com o modelo..."):
         if model is not None:
             results = model.predict(img, conf=conf_threshold)
-            res_plotted = results.plot()
+            if len(results) > 0:
+                first_result = results
+                res_plotted = first_result.plot()
+            else:
+                first_result = None
+                res_plotted = img
         else:
-            res_plotted = img
             results = []
+            first_result = None
+            res_plotted = img
 
     st.divider()
     st.markdown("### ⚡ Resultado da Análise")
@@ -204,8 +210,8 @@ if file:
 
     st.markdown("### 📊 Relatório Automático")
 
-    if model is not None and len(results) > 0 and len(results.boxes) > 0:
-        detections = results.boxes.cls.tolist()
+    if model is not None and first_result is not None and len(first_result.boxes) > 0:
+        detections = first_result.boxes.cls.tolist()
         names = model.names
         
         counts = {}
