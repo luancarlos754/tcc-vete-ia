@@ -7,7 +7,7 @@ from PIL import Image
 # 1. CONFIGURAÇÃO DA PÁGINA STREAMLIT
 # =========================================================
 st.set_page_config(
-    page_title="Vet-IA | Teste Morfológico (YOLO26)",
+    page_title="Vet-IA | Triagem de Neutrófilos (YOLO26)",
     page_icon="🔬",
     layout="wide"
 )
@@ -83,44 +83,35 @@ CYBERPUNK_CSS = """
     .badge-nms { background: rgba(255, 0, 122, 0.15); color: #FF007A; border: 1px solid #FF007A; }
     .badge-vet { background: rgba(157, 78, 221, 0.15); color: #9D4EDD; border: 1px solid #9D4EDD; }
 
-    /* Grid das 5 Classes Leucocitárias */
+    /* Grid das Classes de Neutrófilos */
     .class-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 0.8rem;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.2rem;
         margin-top: 1rem;
         margin-bottom: 1.5rem;
     }
 
     .class-card {
         background: #0D121F;
-        border-radius: 10px;
-        padding: 1rem;
+        border-radius: 12px;
+        padding: 1.2rem;
         text-align: center;
         border-top: 1px solid rgba(255, 255, 255, 0.05);
         border-right: 1px solid rgba(255, 255, 255, 0.05);
         border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
 
-    .class-name { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
-    .class-value { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 700; margin: 0.3rem 0; }
-    .class-pct { font-size: 0.75rem; color: #94A3B8; }
+    .class-name { font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .class-value { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 700; margin: 0.4rem 0; }
+    .class-pct { font-size: 0.8rem; color: #94A3B8; }
 
-    /* Cores das Bordas Neon por Classe */
-    .card-basofilo { border-left: 4px solid #0099FF !important; }
-    .card-basofilo .class-value { color: #0099FF; text-shadow: 0 0 10px rgba(0, 153, 255, 0.4); }
+    /* Estilos das Bordas para Segmentado e Bastonete */
+    .card-segmentado { border-left: 4px solid #00F0FF !important; }
+    .card-segmentado .class-value { color: #00F0FF; text-shadow: 0 0 12px rgba(0, 240, 255, 0.4); }
 
-    .card-monocito { border-left: 4px solid #9D4EDD !important; }
-    .card-monocito .class-value { color: #9D4EDD; text-shadow: 0 0 10px rgba(157, 78, 221, 0.4); }
-
-    .card-eosinofilo { border-left: 4px solid #FF007A !important; }
-    .card-eosinofilo .class-value { color: #FF007A; text-shadow: 0 0 10px rgba(255, 0, 122, 0.4); }
-
-    .card-linfocito { border-left: 4px solid #00F0FF !important; }
-    .card-linfocito .class-value { color: #00F0FF; text-shadow: 0 0 10px rgba(0, 240, 255, 0.4); }
-
-    .card-neutrofilo { border-left: 4px solid #E0115F !important; }
-    .card-neutrofilo .class-value { color: #E0115F; text-shadow: 0 0 10px rgba(224, 17, 95, 0.4); }
+    .card-bastonete { border-left: 4px solid #FF007A !important; }
+    .card-bastonete .class-value { color: #FF007A; text-shadow: 0 0 12px rgba(255, 0, 122, 0.4); }
 
     /* Painel Inferior de Métricas de Desempenho */
     .perf-container {
@@ -146,7 +137,7 @@ st.markdown(CYBERPUNK_CSS, unsafe_allow_html=True)
 # =========================================================
 with st.sidebar:
     st.markdown("<h2 style='font-family: Orbitron; color: #00F0FF; font-size: 1.4rem;'>🔬 VET-IA</h2>", unsafe_allow_html=True)
-    st.caption("Triagem Leucocitária por IA")
+    st.caption("Triagem de Neutrófilos por IA")
     st.caption("Projeto por Luan Carlos Verteiro Pereira")
     st.caption("Universidade São Judas")
     
@@ -157,14 +148,11 @@ with st.sidebar:
     st.caption("Menor valor = maior sensibilidade;\nMaior valor = detecção rigorosa.")
     
     st.divider()
-    st.markdown("<div style='font-size: 0.8rem; color: #94A3B8;'>5 CLASSES LEUCOCITÁRIAS</div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-size: 0.8rem; color: #94A3B8;'>CLASSES RECONHECIDAS</div>", unsafe_allow_html=True)
     st.markdown("""
-    <div style='font-size: 0.85rem; line-height: 1.8;'>
-        <span style='color: #0099FF; font-weight: 700;'>■ Basófilo</span><br>
-        <span style='color: #9D4EDD; font-weight: 700;'>■ Monócito</span><br>
-        <span style='color: #FF007A; font-weight: 700;'>■ Eosinófilo</span><br>
-        <span style='color: #00F0FF; font-weight: 700;'>■ Linfócito</span><br>
-        <span style='color: #E0115F; font-weight: 700;'>■ Neutrófilo</span>
+    <div style='font-size: 0.9rem; line-height: 2.0;'>
+        <span style='color: #00F0FF; font-weight: 700;'>■ Segmentado (Maturo)</span><br>
+        <span style='color: #FF007A; font-weight: 700;'>■ Bastonete (Imaturo)</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -173,8 +161,8 @@ with st.sidebar:
 # =========================================================
 st.markdown("""
 <div class="cyber-hero">
-    <div class="cyber-title">Vet-IA • YOLO26 NMS-Free</div>
-    <div class="cyber-subtitle">TESTE MORFOLÓGICO DE LEUCÓCITOS COM VISÃO COMPUTACIONAL</div>
+    <div class="cyber-title">Vet-IA • Triagem de Neutrófilos</div>
+    <div class="cyber-subtitle">CLASSIFICAÇÃO MORFOLÓGICA: SEGMENTADOS VS BASTONETES</div>
     <div>
         <span class="badge badge-yolo">ARQUITETURA YOLO26</span>
         <span class="badge badge-nms">NMS-FREE PIPELINE</span>
@@ -210,10 +198,10 @@ file = st.file_uploader(
 if file:
     img = Image.open(file).convert("RGB")
     
-    with st.spinner("Analisando células com o modelo YOLO26 NMS-Free..."):
+    with st.spinner("Analisando neutrófilos com o modelo YOLO26 NMS-Free..."):
         if model is not None:
             results = model.predict(img, conf=conf_threshold)
-            result = results  # CORREÇÃO: ACESSA O PRIMEIRO ELEMENTO DA LISTA
+            result = results  # ACESSA O PRIMEIRO OBJETO DE RESULTADO DA LISTA
             res_plotted = result.plot()
         else:
             result = None
@@ -229,42 +217,36 @@ if file:
         st.image(res_plotted, caption="Visualização com Bounding Boxes (YOLO26)", use_container_width=True)
 
     # =====================================================
-    # 7. CONTAGEM E MAPEAMENTO DAS 5 CLASSES
+    # 7. CONTAGEM E MAPEAMENTO (SEGMENTADO E BASTONETE)
     # =====================================================
     if model is not None and result is not None and len(result.boxes) > 0:
         detections = result.boxes.cls.tolist()
         names = model.names
         
-        target_classes = ["Basófilo", "Monócito", "Eosinófilo", "Linfócito", "Neutrófilo"]
-        counts = {cls_name: 0 for cls_name in target_classes}
+        counts = {"Segmentado": 0, "Bastonete": 0}
         
         for class_idx in detections:
-            cls_name = names[int(class_idx)]
-            matched = False
-            for target in target_classes:
-                if target.lower() in cls_name.lower():
-                    counts[target] += 1
-                    matched = True
-                    break
-            if not matched:
-                counts[cls_name] = counts.get(cls_name, 0) + 1
+            raw_name = str(names[int(class_idx)])
+            if "bast" in raw_name.lower():
+                counts["Bastonete"] += 1
+            elif "seg" in raw_name.lower():
+                counts["Segmentado"] += 1
+            else:
+                counts[raw_name] = counts.get(raw_name, 0) + 1
 
         total_cells = len(detections)
 
-        st.markdown("### 📊 Contagem Diferencial das 5 Classes")
+        st.markdown("### 📊 Contagem de Neutrófilos Maturos e Imaturos")
         
         card_styles = {
-            "Basófilo": "card-basofilo",
-            "Monócito": "card-monocito",
-            "Eosinófilo": "card-eosinofilo",
-            "Linfócito": "card-linfocito",
-            "Neutrófilo": "card-neutrofilo"
+            "Segmentado": "card-segmentado",
+            "Bastonete": "card-bastonete"
         }
         
         cards_html = "<div class='class-grid'>"
         for cls_name, count in counts.items():
             pct = (count / total_cells * 100) if total_cells > 0 else 0
-            style_cls = card_styles.get(cls_name, "card-neutrofilo")
+            style_cls = card_styles.get(cls_name, "card-segmentado")
             cards_html += f"""
             <div class='class-card {style_cls}'>
                 <div class='class-name'>{cls_name}</div>
@@ -316,7 +298,7 @@ if file:
             st.download_button(
                 "📥 Baixar Resumo em CSV",
                 data=report_text,
-                file_name="relatorio_vet_ia_yolo26.csv",
+                file_name="relatorio_vet_ia_neutrofilos.csv",
                 mime="text/csv",
                 use_container_width=True
             )
@@ -324,7 +306,7 @@ if file:
             st.caption("📋 Copiar laudo em texto:")
             st.code(report_text, language="text")
     else:
-        st.warning("Nenhuma célula detectada no campo microscópico enviado. Tente reduzir o limiar de confiança na barra lateral.")
+        st.warning("Nenhum neutrófilo detectado no campo microscópico enviado. Tente reduzir o limiar de confiança na barra lateral.")
 else:
     st.info("Envie uma imagem microscópica para iniciar a análise morfológica.")
 
