@@ -14,21 +14,29 @@ st.markdown(
     """
     <style>
         :root {
-            --vet-bg: #07040d;
-            --vet-bg-2: #12081f;
-            --vet-purple: #820ad1;
-            --vet-purple-2: #b15cff;
-            --vet-mint: #20e3b2;
-            --vet-ink: #17111f;
-            --vet-muted: #756a81;
-            --vet-line: #eadff4;
-            --vet-panel: #ffffff;
-            --vet-soft: #f8f3fc;
+            --vet-bg: #050a13;
+            --vet-bg-soft: #0a1421;
+            --vet-panel: rgba(10, 23, 38, 0.88);
+            --vet-panel-strong: #0d1b2a;
+            --vet-cyan: #61e7ff;
+            --vet-cyan-strong: #19cce9;
+            --vet-purple: #aa77ff;
+            --vet-pink: #f15bc5;
+            --vet-mint: #65f2c0;
+            --vet-ink: #eaf7ff;
+            --vet-muted: #91a7ba;
+            --vet-line: rgba(106, 221, 255, 0.18);
+        }
+
+        html, body, [class*="css"] {
+            font-family: Inter, "Segoe UI", sans-serif;
         }
 
         .stApp {
             background:
-                linear-gradient(180deg, var(--vet-bg) 0 30rem, #f8f4fb 30rem 100%);
+                radial-gradient(ellipse at 82% 5%, rgba(42, 151, 186, 0.19), transparent 34rem),
+                radial-gradient(ellipse at 15% 13%, rgba(139, 79, 214, 0.17), transparent 32rem),
+                linear-gradient(180deg, #07111d 0%, var(--vet-bg) 62%, #070c15 100%);
             color: var(--vet-ink);
         }
 
@@ -38,150 +46,208 @@ st.markdown(
             inset: 0;
             pointer-events: none;
             background:
-                repeating-linear-gradient(90deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 72px),
-                repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 72px);
-            mask-image: linear-gradient(180deg, #000 0, transparent 31rem);
+                repeating-linear-gradient(90deg, rgba(139, 216, 247, 0.035) 0 1px, transparent 1px 68px),
+                repeating-linear-gradient(0deg, rgba(139, 216, 247, 0.03) 0 1px, transparent 1px 68px);
+            mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.62) 55%, transparent 100%);
+            z-index: 0;
         }
 
         .main .block-container {
-            max-width: 1180px;
-            padding-top: 1.7rem;
-            padding-bottom: 3rem;
+            position: relative;
+            z-index: 1;
+            max-width: 1320px;
+            padding: 2rem 2rem 4rem;
         }
 
+        [data-testid="stHeader"] { background: transparent; }
+        [data-testid="stToolbar"] { right: 1.5rem; }
+
         [data-testid="stSidebar"] {
-            background: #ffffff;
+            background: #08111d;
             border-right: 1px solid var(--vet-line);
+        }
+
+        [data-testid="stSidebar"] > div:first-child {
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(68, 197, 230, 0.1), transparent 25rem),
+                linear-gradient(180deg, #091522 0%, #070d17 100%);
         }
 
         [data-testid="stSidebar"] h1,
         [data-testid="stSidebar"] h2,
-        [data-testid="stSidebar"] h3 {
+        [data-testid="stSidebar"] h3,
+        [data-testid="stSidebar"] p,
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] span {
             color: var(--vet-ink);
+        }
+
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p,
+        [data-testid="stSidebar"] small {
+            color: var(--vet-muted);
         }
 
         .brand-lockup {
             display: flex;
             align-items: center;
-            gap: 0.8rem;
-            margin-bottom: 1rem;
+            gap: 0.85rem;
+            margin-bottom: 1.2rem;
         }
 
         .brand-mark {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 3rem;
-            height: 3rem;
+            width: 3.1rem;
+            height: 3.1rem;
             flex: 0 0 auto;
-            border: 1px solid rgba(255,255,255,0.16);
-            border-radius: 8px;
-            background: linear-gradient(135deg, var(--vet-purple), #4d1475);
-            color: #ffffff;
-            box-shadow: 0 16px 36px rgba(130, 10, 209, 0.26);
+            border: 1px solid rgba(97, 231, 255, 0.48);
+            border-radius: 15px;
+            background:
+                linear-gradient(145deg, rgba(97, 231, 255, 0.18), rgba(170, 119, 255, 0.17)),
+                #0b1b2b;
+            color: var(--vet-cyan);
+            box-shadow: 0 0 26px rgba(31, 203, 232, 0.16), inset 0 0 18px rgba(97, 231, 255, 0.06);
             font-weight: 900;
-            letter-spacing: 0;
+            letter-spacing: 0.04em;
         }
 
         .brand-text strong {
             display: block;
-            color: var(--vet-ink);
-            font-size: 1.26rem;
+            color: #f2fbff;
+            font-size: 1.18rem;
             line-height: 1.1;
+            letter-spacing: 0.02em;
         }
 
         .brand-text span {
             display: block;
             color: var(--vet-muted);
-            font-size: 0.9rem;
-            margin-top: 0.15rem;
+            font-size: 0.78rem;
+            margin-top: 0.32rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
         }
 
         .hero {
             position: relative;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 8px;
+            border: 1px solid rgba(97, 231, 255, 0.24);
+            border-radius: 25px;
             background:
-                linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.035)),
-                linear-gradient(135deg, rgba(130,10,209,0.34), transparent 58%);
-            padding: 2rem;
-            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.24);
-            backdrop-filter: blur(12px);
+                radial-gradient(ellipse at 83% 40%, rgba(59, 203, 230, 0.13), transparent 30rem),
+                linear-gradient(135deg, rgba(18, 39, 57, 0.96), rgba(8, 15, 28, 0.98) 56%, rgba(24, 15, 41, 0.96));
+            padding: clamp(1.5rem, 4vw, 3.2rem);
+            box-shadow: 0 28px 75px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255,255,255,.04);
+            backdrop-filter: blur(16px);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 28rem;
+            height: 28rem;
+            right: -9rem;
+            top: -13rem;
+            border: 1px solid rgba(97, 231, 255, 0.14);
+            border-radius: 50%;
+            box-shadow:
+                0 0 0 2rem rgba(97, 231, 255, 0.025),
+                0 0 0 4rem rgba(170, 119, 255, 0.025);
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: "HEMATOLOGY  /  VISION SYSTEM";
+            position: absolute;
+            right: 2rem;
+            bottom: 1.25rem;
+            color: rgba(127, 194, 214, 0.34);
+            font-size: 0.64rem;
+            letter-spacing: 0.2em;
+            pointer-events: none;
         }
 
         .hero-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.82fr);
-            gap: 2rem;
+            grid-template-columns: minmax(0, 1.2fr) minmax(290px, 0.8fr);
+            gap: clamp(1.5rem, 4vw, 3.5rem);
             align-items: stretch;
         }
 
         .hero .brand-text strong,
         .hero h1 {
-            color: #ffffff;
+            color: #f5fbff;
         }
 
         .hero .brand-text span,
         .hero p {
-            color: rgba(255, 255, 255, 0.72);
+            color: rgba(206, 225, 239, 0.76);
         }
 
         .hero-label {
             width: fit-content;
-            border: 1px solid rgba(255,255,255,0.18);
+            border: 1px solid rgba(97, 231, 255, 0.3);
             border-radius: 999px;
-            background: rgba(255,255,255,0.08);
-            color: #ffffff;
-            padding: 0.38rem 0.78rem;
-            margin: 0.1rem 0 1rem;
-            font-size: 0.8rem;
+            background: rgba(47, 192, 222, 0.08);
+            color: var(--vet-cyan);
+            padding: 0.42rem 0.82rem;
+            margin: 0.1rem 0 1.15rem;
+            font-size: 0.7rem;
             font-weight: 800;
-            letter-spacing: 0;
+            letter-spacing: 0.14em;
             text-transform: uppercase;
         }
 
         .hero h1 {
-            max-width: 760px;
-            margin: 0 0 0.9rem;
-            font-size: clamp(2.35rem, 5vw, 4.6rem);
-            line-height: 0.98;
-            letter-spacing: 0;
+            max-width: 780px;
+            margin: 0 0 1rem;
+            font-size: clamp(2.35rem, 5.1vw, 4.7rem);
+            line-height: 1.02;
+            letter-spacing: -0.045em;
+        }
+
+        .hero h1 em {
+            color: var(--vet-cyan);
+            font-style: normal;
+            text-shadow: 0 0 28px rgba(97, 231, 255, 0.2);
         }
 
         .hero p {
             max-width: 680px;
             margin: 0;
-            font-size: 1.05rem;
-            line-height: 1.65;
+            font-size: 1rem;
+            line-height: 1.75;
         }
 
         .hero-actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.75rem;
-            margin-top: 1.4rem;
+            gap: 0.6rem;
+            margin-top: 1.55rem;
         }
 
         .hero-chip {
             display: inline-flex;
             align-items: center;
-            min-height: 2.35rem;
-            border: 1px solid rgba(255,255,255,0.14);
+            min-height: 2.25rem;
+            border: 1px solid rgba(138, 183, 205, 0.22);
             border-radius: 999px;
-            background: rgba(255,255,255,0.08);
-            color: rgba(255,255,255,0.86);
-            padding: 0 0.9rem;
-            font-size: 0.92rem;
+            background: rgba(13, 29, 45, 0.74);
+            color: rgba(219, 239, 249, 0.88);
+            padding: 0 0.82rem;
+            font-size: 0.78rem;
             font-weight: 700;
         }
 
         .signal-panel {
-            border: 1px solid rgba(255,255,255,0.16);
-            border-radius: 8px;
-            background: rgba(10, 5, 18, 0.64);
-            padding: 1rem;
+            position: relative;
+            border: 1px solid rgba(160, 125, 226, 0.27);
+            border-radius: 20px;
+            background: linear-gradient(155deg, rgba(9, 17, 31, 0.9), rgba(15, 19, 38, 0.94));
+            padding: 1.15rem;
             min-height: 100%;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
         }
 
         .signal-panel-header {
@@ -189,90 +255,132 @@ st.markdown(
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
-            margin-bottom: 1rem;
+            margin-bottom: 1.1rem;
         }
 
         .signal-panel strong {
-            color: #ffffff;
+            color: #f2f8ff;
+            font-size: 0.92rem;
         }
 
         .signal-status {
             border-radius: 999px;
-            background: rgba(32, 227, 178, 0.12);
+            background: rgba(101, 242, 192, 0.1);
             color: var(--vet-mint);
-            padding: 0.25rem 0.65rem;
-            font-size: 0.78rem;
+            padding: 0.3rem 0.62rem;
+            font-size: 0.66rem;
             font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
         }
 
         .signal-list {
             display: grid;
-            gap: 0.75rem;
+            gap: 0.62rem;
         }
 
         .signal-item {
-            border: 1px solid rgba(255,255,255,0.10);
-            border-radius: 8px;
-            background: rgba(255,255,255,0.06);
-            padding: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.7rem;
+            border: 1px solid rgba(152, 190, 210, 0.12);
+            border-radius: 13px;
+            background: rgba(255,255,255,0.035);
+            padding: 0.78rem 0.82rem;
         }
 
         .signal-item span {
-            display: block;
-            color: rgba(255,255,255,0.56);
-            font-size: 0.82rem;
-            margin-bottom: 0.18rem;
+            color: var(--vet-muted);
+            font-size: 0.75rem;
         }
 
         .signal-item b {
-            color: #ffffff;
-            font-size: 1.15rem;
+            color: #eaf8ff;
+            font-size: 0.78rem;
+            text-align: right;
+        }
+
+        .signal-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid rgba(152, 190, 210, 0.12);
+            color: #8096a9;
+            font-size: 0.68rem;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
         }
 
         .metric-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 1rem;
-            margin: 1rem 0 1.4rem;
+            gap: 0.9rem;
+            margin: 1.05rem 0 2.15rem;
         }
 
-        .metric-card,
-        .upload-card,
-        .result-card {
+        .metric-card {
             border: 1px solid var(--vet-line);
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.98);
-            padding: 1rem;
-            box-shadow: 0 18px 44px rgba(61, 25, 84, 0.08);
+            border-radius: 17px;
+            background: linear-gradient(145deg, rgba(13, 29, 45, 0.88), rgba(8, 18, 30, 0.94));
+            padding: 1.05rem 1.15rem;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255,255,255,.025);
         }
 
         .metric-card strong {
             display: block;
-            color: var(--vet-ink);
-            font-size: 1.15rem;
+            color: #e8f8ff;
+            font-size: 0.92rem;
             line-height: 1.2;
         }
 
         .metric-card span {
             display: block;
-            margin-top: 0.35rem;
+            margin-top: 0.45rem;
             color: var(--vet-muted);
-            font-size: 0.92rem;
+            font-size: 0.8rem;
             line-height: 1.45;
         }
 
         .section-title {
-            margin: 0.25rem 0 0.55rem;
-            color: var(--vet-ink);
-            font-size: 1.35rem;
-            font-weight: 850;
-            letter-spacing: 0;
+            margin: 0.2rem 0 0.5rem;
+            color: #f0f9ff;
+            font-size: 1.32rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
         }
 
         .section-copy {
             margin: 0 0 1rem;
             color: var(--vet-muted);
-            line-height: 1.6;
+            line-height: 1.65;
+            font-size: 0.9rem;
+        }
+
+        .section-kicker {
+            color: var(--vet-cyan);
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1.25rem;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .section-heading small {
+            color: #8299ac;
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
         }
 
         .result-pill {
@@ -280,70 +388,148 @@ st.markdown(
             align-items: center;
             gap: 0.4rem;
             border-radius: 999px;
-            background: #f2e5fb;
-            color: #43105f;
-            padding: 0.38rem 0.8rem;
+            border: 1px solid rgba(97, 231, 255, 0.24);
+            background: rgba(36, 162, 194, 0.1);
+            color: #a8f3ff;
+            padding: 0.38rem 0.78rem;
             font-weight: 800;
+            font-size: 0.78rem;
             margin: 0.2rem 0.35rem 0.75rem 0;
         }
 
+        .result-pill.band {
+            color: #ff9de0;
+            border-color: rgba(241, 91, 197, 0.3);
+            background: rgba(241, 91, 197, 0.09);
+        }
+
+        .result-pill.segment {
+            color: #c5a7ff;
+            border-color: rgba(170, 119, 255, 0.32);
+            background: rgba(170, 119, 255, 0.1);
+        }
+
         .research-note {
-            border: 1px solid var(--vet-line);
-            border-left: 4px solid var(--vet-purple);
-            border-radius: 8px;
-            background: #ffffff;
-            color: var(--vet-muted);
-            padding: 0.9rem 1rem;
-            margin: 0 0 1rem;
+            border: 1px solid rgba(170, 119, 255, 0.24);
+            border-left: 3px solid var(--vet-purple);
+            border-radius: 13px;
+            background: linear-gradient(100deg, rgba(97, 231, 255, 0.045), rgba(170, 119, 255, 0.075));
+            color: #a8bbcb;
+            padding: 0.88rem 1rem;
+            margin: 0 0 1.55rem;
             line-height: 1.55;
+            font-size: 0.82rem;
         }
 
         .research-note strong {
-            color: var(--vet-ink);
+            color: #dfd0ff;
         }
 
         .creator {
             border-top: 1px solid var(--vet-line);
-            margin-top: 1rem;
-            padding-top: 1rem;
+            margin-top: 1.25rem;
+            padding-top: 1.1rem;
             color: var(--vet-muted);
-            font-size: 0.92rem;
+            font-size: 0.8rem;
+            line-height: 1.8;
         }
 
         div[data-testid="stFileUploader"] {
-            border: 1px dashed rgba(130, 10, 209, 0.34);
-            border-radius: 8px;
-            background: #ffffff;
-            padding: 0.6rem;
+            border: 1px solid var(--vet-line);
+            border-radius: 19px;
+            background:
+                radial-gradient(ellipse at 80% 0%, rgba(82, 194, 223, 0.08), transparent 28rem),
+                rgba(9, 20, 33, 0.86);
+            padding: 0.75rem;
+            box-shadow: 0 18px 46px rgba(0,0,0,.2);
         }
 
+        [data-testid="stFileUploaderDropzone"] {
+            border: 1px dashed rgba(97, 231, 255, 0.34);
+            border-radius: 14px;
+            background: rgba(5, 13, 23, 0.55);
+        }
+
+        [data-testid="stFileUploaderDropzone"] > div {
+            color: var(--vet-muted);
+        }
+
+        [data-testid="stFileUploaderDropzone"] button,
         .stButton button,
-        [data-testid="stFileUploaderDropzone"] button {
-            border-radius: 8px;
-            border-color: var(--vet-purple);
-            color: var(--vet-purple);
+        .stDownloadButton button {
+            border-radius: 11px;
+            border: 1px solid rgba(97, 231, 255, 0.46);
+            background: linear-gradient(135deg, rgba(97, 231, 255, 0.12), rgba(170, 119, 255, 0.12));
+            color: #dffaff;
+            transition: all 160ms ease;
+        }
+
+        [data-testid="stFileUploaderDropzone"] button:hover,
+        .stButton button:hover,
+        .stDownloadButton button:hover {
+            border-color: var(--vet-cyan);
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(97, 231, 255, 0.17);
+        }
+
+        [data-testid="stImage"] img {
+            border: 1px solid var(--vet-line);
+            border-radius: 16px;
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.24);
+        }
+
+        [data-testid="stImage"] p {
+            color: var(--vet-muted);
+            font-size: 0.78rem;
         }
 
         [data-testid="stMetric"] {
             border: 1px solid var(--vet-line);
-            border-radius: 8px;
-            background: #ffffff;
-            padding: 0.8rem 0.9rem;
+            border-radius: 15px;
+            background: linear-gradient(145deg, rgba(14, 31, 47, 0.92), rgba(8, 18, 31, 0.94));
+            padding: 0.9rem 1rem;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
         }
 
+        [data-testid="stMetricLabel"] { color: var(--vet-muted); }
         [data-testid="stMetricValue"] {
-            color: var(--vet-purple);
+            color: var(--vet-cyan);
+        }
+
+        [data-testid="stAlert"] {
+            border-radius: 14px;
+            border: 1px solid var(--vet-line);
+            background: rgba(11, 25, 40, 0.92);
+            color: var(--vet-ink);
+        }
+
+        hr { border-color: rgba(116, 168, 190, 0.18); }
+        .stMarkdown, .stMarkdown p { color: var(--vet-ink); }
+        .stMarkdown .hero p,
+        .stMarkdown p.section-copy {
+            color: var(--vet-muted);
         }
 
         @media (max-width: 900px) {
-            .hero {
-                padding: 1.35rem;
+            .main .block-container {
+                padding: 1.25rem 1rem 3rem;
             }
 
             .hero-grid,
             .metric-grid {
                 grid-template-columns: 1fr;
             }
+
+            .signal-panel { min-height: auto; }
+            .section-heading { align-items: flex-start; flex-direction: column; }
+            .hero::after { display: none; }
+        }
+
+        @media (max-width: 560px) {
+            .hero { border-radius: 19px; padding: 1.3rem; }
+            .hero h1 { font-size: 2.25rem; }
+            .hero-actions { gap: 0.45rem; }
+            .hero-chip { font-size: 0.7rem; }
         }
     </style>
     """,
@@ -364,9 +550,9 @@ with st.sidebar:
         """,
         unsafe_allow_html=True,
     )
-    st.caption("Projeto acadêmico em Medicina Veterinária")
+    st.caption("PLATAFORMA ACADÊMICA · HEMATOLOGIA")
     st.divider()
-    st.markdown("### Configurações")
+    st.markdown("### Parâmetros do modelo")
     conf_threshold = st.slider("Confiança mínima", 0.0, 1.0, 0.30, 0.05)
     st.caption(
         "Valores menores aumentam a sensibilidade. Valores maiores priorizam detecções mais confiáveis."
@@ -395,11 +581,11 @@ st.markdown(
                         <span>Análise microscópica assistida</span>
                     </div>
                 </div>
-                <div class="hero-label">Protótipo de inteligência artificial</div>
-                <h1>Triagem morfológica de neutrófilos com visão computacional</h1>
+                <div class="hero-label">● Sistema experimental · YOLOv8</div>
+                <h1>Leitura inteligente de <em>esfregaços sanguíneos</em></h1>
                 <p>
-                    Uma interface premium para demonstrar detecção, classificação e contagem
-                    de neutrófilos segmentados e bastonetes em microfotografias de esfregaços sanguíneos.
+                    Triagem morfológica assistida por visão computacional para localizar e contar
+                    neutrófilos segmentados e bastonetes em imagens microscópicas.
                 </p>
                 <div class="hero-actions">
                     <span class="hero-chip">YOLOv8</span>
@@ -409,22 +595,26 @@ st.markdown(
             </div>
             <div class="signal-panel">
                 <div class="signal-panel-header">
-                    <strong>Fluxo de análise</strong>
-                    <span class="signal-status">experimental</span>
+                    <strong>Pipeline de análise</strong>
+                    <span class="signal-status">● pronto</span>
                 </div>
                 <div class="signal-list">
                     <div class="signal-item">
-                        <span>Entrada</span>
-                        <b>Microfotografia</b>
+                        <span>01 · Entrada</span>
+                        <b>Imagem microscópica</b>
                     </div>
                     <div class="signal-item">
-                        <span>Saída visual</span>
-                        <b>Bounding boxes</b>
+                        <span>02 · Inferência</span>
+                        <b>YOLOv8 · NMS-Free</b>
                     </div>
                     <div class="signal-item">
-                        <span>Resumo</span>
-                        <b>CSV + métricas</b>
+                        <span>03 · Saída</span>
+                        <b>Marcações + métricas</b>
                     </div>
+                </div>
+                <div class="signal-meta">
+                    <span>Hematologia vet.</span>
+                    <span>Modo experimental</span>
                 </div>
             </div>
         </div>
@@ -437,16 +627,16 @@ st.markdown(
     """
     <div class="metric-grid">
         <div class="metric-card">
-            <strong>Detecção inteligente</strong>
-            <span>Modelo de visão computacional aplicado a imagens microscópicas.</span>
+            <strong>◈ Detecção visual</strong>
+            <span>Modelo de visão computacional aplicado a microfotografias hematológicas.</span>
         </div>
         <div class="metric-card">
-            <strong>Triagem organizada</strong>
-            <span>Contagem de segmentados, bastonetes e total detectado.</span>
+            <strong>⌁ Triagem estruturada</strong>
+            <span>Contagem de segmentados, bastonetes e total de células detectadas.</span>
         </div>
         <div class="metric-card">
-            <strong>Resultado exportável</strong>
-            <span>Resumo em CSV para documentação dos testes e apresentação acadêmica.</span>
+            <strong>↗ Dados exportáveis</strong>
+            <span>Resumo em CSV para documentação e apresentação dos resultados.</span>
         </div>
     </div>
     """,
@@ -471,10 +661,17 @@ def load_model():
 
 model = load_model()
 
-st.markdown('<div class="upload-card">', unsafe_allow_html=True)
-st.markdown('<div class="section-title">Enviar imagem</div>', unsafe_allow_html=True)
 st.markdown(
-    '<p class="section-copy">Use uma foto nítida do campo microscópico para obter marcações mais consistentes.</p>',
+    """
+    <div class="section-heading">
+        <div>
+            <div class="section-kicker">01 / Nova análise</div>
+            <div class="section-title">Carregue uma amostra</div>
+            <p class="section-copy">Escolha uma imagem nítida do campo microscópico para iniciar a triagem.</p>
+        </div>
+        <small>JPG · JPEG · PNG</small>
+    </div>
+    """,
     unsafe_allow_html=True,
 )
 file = st.file_uploader(
@@ -482,7 +679,6 @@ file = st.file_uploader(
     type=["jpg", "png", "jpeg"],
     label_visibility="collapsed",
 )
-st.markdown("</div>", unsafe_allow_html=True)
 
 
 if file:
@@ -493,7 +689,18 @@ if file:
         res_plotted = results[0].plot()
 
     st.divider()
-    st.markdown('<div class="section-title">Resultado da análise</div>', unsafe_allow_html=True)
+    st.markdown(
+        """
+        <div class="section-heading">
+            <div>
+                <div class="section-kicker">02 / Inferência concluída</div>
+                <div class="section-title">Resultado da análise</div>
+            </div>
+            <small>Revisão profissional recomendada</small>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     col1, col2 = st.columns(2)
     with col1:
@@ -501,8 +708,11 @@ if file:
     with col2:
         st.image(res_plotted, caption="Imagem analisada pelo Vet-IA", use_container_width=True)
 
-    st.markdown('<div class="result-card">', unsafe_allow_html=True)
-    st.markdown('<div class="section-title">Relatório automático</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-kicker">03 / Resumo da amostra</div>'
+        '<div class="section-title">Relatório automático</div>',
+        unsafe_allow_html=True,
+    )
 
     detections = results[0].boxes.cls.tolist()
     names = model.names
@@ -513,8 +723,13 @@ if file:
             name = names[int(class_idx)]
             quantity = detections.count(class_idx)
             counts[name] = quantity
+            class_style = (
+                "band" if "baston" in name.lower()
+                else "segment" if "segment" in name.lower()
+                else ""
+            )
             st.markdown(
-                f'<span class="result-pill">{name}: {quantity} encontrada(s)</span>',
+                f'<span class="result-pill {class_style}">{name}: {quantity} encontrada(s)</span>',
                 unsafe_allow_html=True,
             )
 
@@ -548,6 +763,5 @@ if file:
     else:
         st.warning("Nenhuma célula detectada. Tente reduzir a confiança mínima na barra lateral.")
 
-    st.markdown("</div>", unsafe_allow_html=True)
 else:
     st.info("Envie uma imagem para iniciar a análise.")
