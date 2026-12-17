@@ -201,7 +201,7 @@ if file:
     with st.spinner("Analisando neutrófilos com o modelo YOLO26 NMS-Free..."):
         if model is not None:
             results = model.predict(img, conf=conf_threshold)
-            result = results  # ACESSA O PRIMEIRO OBJETO DE RESULTADO DA LISTA
+            result = results  # ACESSO CORRETO AO PRIMEIRO OBJETO RESULTS
             res_plotted = result.plot()
         else:
             result = None
