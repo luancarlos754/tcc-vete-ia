@@ -1,6 +1,7 @@
 import streamlit as st
 from ultralytics import YOLO
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
+from pathlib import Path
 
 
 st.set_page_config(
@@ -415,6 +416,12 @@ st.markdown(
             background: rgba(170, 119, 255, 0.1);
         }
 
+        .result-pill.monocito {
+            color: #ffd28b;
+            border-color: rgba(255, 189, 89, 0.34);
+            background: rgba(255, 189, 89, 0.1);
+        }
+
         .result-pill.neutrofilo {
             color: #aaf5cf;
             border-color: rgba(101, 242, 192, 0.3);
@@ -597,11 +604,11 @@ st.markdown(
                 <h1>Classificação inteligente de <em>leucócitos</em></h1>
                 <p>
                     Detecção assistida por visão computacional para identificar e contar basófilos,
-                    eosinófilos, linfócitos e neutrófilos em imagens microscópicas.
+                    eosinófilos, linfócitos, monócitos e neutrófilos em imagens microscópicas.
                 </p>
                 <div class="hero-actions">
-                    <span class="hero-chip">YOLO26s</span>
-                    <span class="hero-chip">4 classes celulares</span>
+                    <span class="hero-chip">YOLO26m</span>
+                    <span class="hero-chip">5 classes celulares</span>
                     <span class="hero-chip">Hematologia veterinária</span>
                 </div>
             </div>
@@ -617,11 +624,11 @@ st.markdown(
                     </div>
                     <div class="signal-item">
                         <span>02 · Inferência</span>
-                        <b>YOLO26s · detecção</b>
+                        <b>YOLO26m · detecção</b>
                     </div>
                     <div class="signal-item">
                         <span>03 · Saída</span>
-                        <b>4 classes + contagens</b>
+                        <b>5 classes + contagens</b>
                     </div>
                 </div>
                 <div class="signal-meta">
@@ -640,11 +647,11 @@ st.markdown(
     <div class="metric-grid">
         <div class="metric-card">
             <strong>◈ Detecção multiclasse</strong>
-            <span>Identifica quatro tipos de leucócitos em microfotografias hematológicas.</span>
+            <span>Identifica cinco tipos de leucócitos em microfotografias hematológicas.</span>
         </div>
         <div class="metric-card">
-            <strong>⌁ Quatro classes celulares</strong>
-            <span>Basófilos, eosinófilos, linfócitos e neutrófilos.</span>
+            <strong>⌁ Cinco classes celulares</strong>
+            <span>Basófilos, eosinófilos, linfócitos, monócitos e neutrófilos.</span>
         </div>
         <div class="metric-card">
             <strong>↗ Relatório por classe</strong>
@@ -668,10 +675,85 @@ st.markdown(
 
 @st.cache_resource
 def load_model():
-    return YOLO("best.pt")
+    model_path = Path(__file__).resolve().parent / "best.pt"
+    if not model_path.exists():
+        raise FileNotFoundError(f"Arquivo de pesos não encontrado: {model_path.name}")
+    return YOLO(str(model_path))
 
 
-model = load_model()
+def render_detections(image, result, class_names):
+    """Draw YOLO boxes and labels directly on an RGB copy of the uploaded image."""
+    annotated = image.convert("RGB").copy()
+    draw = ImageDraw.Draw(annotated)
+    boxes = result.boxes
+    if boxes is None or len(boxes) == 0:
+        return annotated
+
+    palette = {
+        "basofilo": "#42d9f5",
+        "eosinofilo": "#f15bc5",
+        "linfocito": "#aa77ff",
+        "monocito": "#ffbd59",
+        "neutrofilo": "#65f2c0",
+    }
+    display_names = {
+        "basofilo": "Basófilo",
+        "eosinofilo": "Eosinófilo",
+        "linfocito": "Linfócito",
+        "monocito": "Monócito",
+        "neutrofilo": "Neutrófilo",
+    }
+    line_width = max(2, min(6, round(min(annotated.size) / 320)))
+    font_size = max(12, min(24, round(min(annotated.size) / 42)))
+    try:
+        font = ImageFont.truetype("DejaVuSans.ttf", font_size)
+    except OSError:
+        font = ImageFont.load_default()
+
+    for detection in boxes:
+        class_id = int(detection.cls.item())
+        if isinstance(class_names, dict):
+            raw_name = str(class_names.get(class_id, class_id))
+        else:
+            raw_name = str(class_names[class_id]) if class_id < len(class_names) else str(class_id)
+        key = raw_name.strip().lower().replace("_", " ")
+        color = palette.get(key, "#61e7ff")
+        label = f"{display_names.get(key, raw_name.title())} {float(detection.conf.item()):.2f}"
+        x1, y1, x2, y2 = [int(round(value)) for value in detection.xyxy[0].tolist()]
+        x1 = max(0, min(x1, annotated.width - 1))
+        x2 = max(0, min(x2, annotated.width - 1))
+        y1 = max(0, min(y1, annotated.height - 1))
+        y2 = max(0, min(y2, annotated.height - 1))
+        draw.rectangle((x1, y1, x2, y2), outline=color, width=line_width)
+
+        padding = max(4, line_width + 2)
+        text_bounds = draw.textbbox((0, 0), label, font=font)
+        label_width = text_bounds[2] - text_bounds[0] + padding * 2
+        label_height = text_bounds[3] - text_bounds[1] + padding * 2
+        label_x = max(0, min(x1, annotated.width - label_width))
+        label_y = y1 - label_height
+        if label_y < 0:
+            label_y = min(annotated.height - label_height, y1 + line_width)
+        draw.rounded_rectangle(
+            (label_x, label_y, label_x + label_width, label_y + label_height),
+            radius=4,
+            fill=color,
+        )
+        draw.text(
+            (label_x + padding, label_y + padding - text_bounds[1]),
+            label,
+            fill="#06111b",
+            font=font,
+        )
+
+    return annotated
+
+
+try:
+    model = load_model()
+except Exception as error:
+    st.error(f"Não foi possível carregar o modelo YOLO26: {error}")
+    st.stop()
 
 st.markdown(
     """
@@ -694,11 +776,11 @@ file = st.file_uploader(
 
 
 if file:
-    img = Image.open(file)
+    img = Image.open(file).convert("RGB")
 
     with st.spinner("Analisando a imagem com o modelo..."):
         results = model.predict(img, conf=conf_threshold)
-        res_plotted = results[0].plot()
+        res_plotted = render_detections(img, results[0], model.names)
 
     st.divider()
     st.markdown(
@@ -720,8 +802,7 @@ if file:
     with col2:
         st.image(
             res_plotted,
-            caption="Imagem analisada pelo Vet-IA",
-            channels="BGR",
+            caption=f"Imagem analisada pelo Vet-IA · {len(results[0].boxes) if results[0].boxes is not None else 0} caixas",
             use_container_width=True,
         )
 
@@ -737,26 +818,27 @@ if file:
                 "Uma detecção cobre quase todo o campo microscópico. "
                 "Confira as anotações de treino: cada célula deve ter sua própria caixa."
             )
-
     st.markdown(
         '<div class="section-kicker">03 / Resumo da amostra</div>'
         '<div class="section-title">Relatório automático</div>',
         unsafe_allow_html=True,
     )
 
-    detections = results[0].boxes.cls.tolist()
+    detections = boxes.cls.tolist() if boxes is not None else []
     names = model.names
     class_names = list(names.values()) if isinstance(names, dict) else list(names)
     display_names = {
         "basofilo": "Basófilo",
         "eosinofilo": "Eosinófilo",
         "linfocito": "Linfócito",
+        "monocito": "Monócito",
         "neutrofilo": "Neutrófilo",
     }
     class_styles = {
         "basofilo": "basofilo",
         "eosinofilo": "eosinofilo",
         "linfocito": "linfocito",
+        "monocito": "monocito",
         "neutrofilo": "neutrofilo",
     }
 
